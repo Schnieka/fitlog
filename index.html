@@ -37,6 +37,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .brand{align-self:center;font:700 17px/1 var(--lab);letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
 .seg{display:flex;background:rgba(255,255,255,.12);border-radius:var(--r);padding:3px;align-self:center}
 .seg button{min-width:56px;height:52px;border-radius:var(--r);color:#fff;font:400 28px var(--disp)}
+.seg[hidden]{display:none}
+.head h1.long{font-size:clamp(48px,14.5vw,96px)}
 .seg button[aria-pressed=true]{background:var(--acc);color:#0f2342}
 </style>
 <header class="head">
@@ -80,6 +82,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 @media(max-width:330px){.row{grid-template-areas:"t i" "t c";grid-template-columns:52px minmax(0,1fr)}.ctl{justify-self:start}}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
 </style>
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--navy)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs button{height:52px;font:800 17px var(--lab);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border-bottom:5px solid transparent;margin-bottom:-3px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.view[hidden]{display:none}
+</style>
+<nav class="tabs"><div class="wrap" role="tablist" aria-label="Bereich">
+  <button type="button" role="tab" id="tTrain" data-tab="train" aria-selected="true">Training</button>
+  <button type="button" role="tab" id="tLog" data-tab="log" aria-selected="false">Logbuch</button>
+  <button type="button" role="tab" id="tProg" data-tab="prog" aria-selected="false">Entwicklung</button>
+</div></nav>
+
+<div class="view" id="vTrain">
 <main class="wrap">
   <div class="banner" id="banner" hidden><span id="bannerText"></span><button type="button" id="undo">Rückgängig</button></div>
   <p class="hint" id="hint" hidden>Tippe auf eine Zahl, um dein Startgewicht einzutragen. Danach reichen − und +.</p>
@@ -98,21 +114,61 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <button type="button" id="doneBtn">Einheit A erledigt</button>
   <div class="status" id="status" aria-live="polite"></div>
 </div></div>
+</div>
+
+<style>
+.vpad{padding-block:8px 24px}
+.empty{color:var(--mut);font-size:16px;margin:24px 0}
+.month{font:400 28px/1 var(--disp);text-transform:uppercase;margin:26px 0 6px}
+.logs{list-style:none;margin:0;padding:0}
+.logs>li{border-bottom:2px solid var(--rule)}
+.logs summary{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:10px;align-items:center;min-height:60px;cursor:pointer;list-style:none}
+.logs summary::-webkit-details-marker{display:none}
+.logs summary::after{content:"+";font:800 26px/1 Barlow,sans-serif;color:var(--mut);text-align:center}
+.logs details[open] summary::after{content:"−"}
+.ld{font:700 19px/1.2 var(--lab);text-transform:uppercase;letter-spacing:.02em}
+.ld small{display:block;font:600 14px var(--lab);color:var(--mut);letter-spacing:.03em}
+.ls{font:400 24px/1 var(--disp);text-transform:uppercase}
+.lt{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:15px}
+.lt th{text-align:left;font:700 13px var(--lab);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:4px 0}
+.lt th:not(:first-child),.lt td:not(:first-child){text-align:right;white-space:nowrap;padding-left:12px}
+.lt td{padding:7px 0;border-top:1px solid var(--rule)}
+.lt td.kg{font:400 20px/1 var(--disp);font-variant-numeric:tabular-nums}
+.up{color:var(--ink);font-weight:800}.dn,.eq{color:var(--mut)}
+.del{font:700 14px var(--lab);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);min-height:44px;text-decoration:underline;margin-bottom:6px}
+.del.arm{color:#c0392b}
+.grp{font:400 32px/1 var(--disp);text-transform:uppercase;margin:26px 0 4px}
+.pc{border-bottom:2px solid var(--rule);padding:14px 0 10px}
+.pc .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pc h3{margin:0;font:800 21px/1.1 var(--lab);text-transform:uppercase}
+.pc .big{font:400 40px/1 var(--disp);white-space:nowrap}
+.pc .big small{font:700 15px var(--lab);color:var(--mut);margin-left:3px}
+.pc .chg{margin:2px 0 6px;font:600 15px var(--lab);text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.pc .chg b{color:var(--ink)}
+.chart{position:relative;height:150px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart .gl{stroke:var(--rule);stroke-width:1}
+.chart .ax{font:600 12px var(--lab);fill:var(--mut)}
+.chart .ln{fill:none;stroke:var(--line);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--line);stroke:var(--bg);stroke-width:2}
+.chart .lbl{font:400 16px var(--disp);fill:var(--ink)}
+.chart .xh{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--navy);color:#fff;font:700 14px/1.2 var(--lab);text-transform:uppercase;letter-spacing:.03em;padding:5px 8px;border-radius:var(--r);white-space:nowrap;pointer-events:none}
+.tip[hidden]{display:none}
+:root{--line:light-dark(var(--navy),var(--acc))}
+.few{font-size:14px;color:var(--mut);margin:0}
+</style>
+<div class="view" id="vLog" hidden><div class="wrap vpad" id="logBody"></div></div>
+<div class="view" id="vProg" hidden><div class="wrap vpad" id="progBody"></div></div>
 
 <style>
 .foot{padding-block:28px 40px}
-.foot h2{font-size:40px;margin:0 0 8px;line-height:1.1}
-.wk{font-size:15px;margin:0 0 10px}
-.hist{list-style:none;margin:0;padding:0}
-.hist li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:2px solid var(--rule);font-size:15px}
-.hist .s{font:400 20px var(--disp);text-transform:uppercase}
+.wk{font:700 16px var(--lab);text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
 .small{font-size:13px;color:var(--mut);margin-top:18px}
 .small a{color:inherit}
 </style>
 <footer class="wrap foot">
-  <h2 class="cond">Letzte Trainings</h2>
   <p class="wk" id="wk">Diese Woche: noch kein Training</p>
-  <ul class="hist" id="hist"></ul>
   <p class="small">Plan ändern? Sag es Claude im Chat.<br>Übungsbilder und Anleitungen: Exercise data by <a href="https://repdb.co" rel="nofollow">RepDB (repdb.co)</a></p>
 </footer>
 
@@ -188,7 +244,7 @@ const dayLabel=s=>parseD(s).toLocaleDateString("de-DE",{weekday:"short",day:"2-d
 const findEx=id=>PLAN.A.concat(PLAN.B).find(e=>e.id===id);
 
 let S={w:{},logs:[]};
-let view=null, editing=null, lastDone=null;
+let view=null, editing=null, lastDone=null, tab="train", armed=null;
 let db=null, ref=null, dirty=false, writing=false, timer=null, mode="local", retry=1500;
 
 function norm(d){
@@ -224,20 +280,108 @@ function rowHTML(e,intro,i){
 
 function render(){
   const s=cur(), wk=weekNo(), intro=wk<=3;
-  $("title").textContent="Einheit "+s;
+  ["train","log","prog"].forEach(t=>{const id={train:"Train",log:"Log",prog:"Prog"}[t];$("t"+id).setAttribute("aria-selected",tab===t);$("v"+id).hidden=tab!==t});
+  document.querySelector(".seg").hidden=tab!=="train";
+  if(tab==="log"){$("title").textContent="Logbuch";$("meta1").textContent=S.logs.length?S.logs.length+(S.logs.length===1?" Training":" Trainings")+" seit "+dayLabel(S.logs[0].d):"Noch keine Trainings";renderLog()}
+  if(tab==="prog"){$("title").textContent="Entwicklung";$("meta1").textContent="Gewicht pro Übung, Training für Training";renderProg()}
+  if(tab==="train")$("title").textContent="Einheit "+s;
+  $("title").classList.toggle("long",$("title").textContent.length>9);
   $("segA").setAttribute("aria-pressed",s==="A");$("segB").setAttribute("aria-pressed",s==="B");
-  $("meta1").textContent="Woche "+wk+" · "+(intro?"Einstieg: 2 Sätze, 3–4 Wdh. Reserve":"1–2 Wdh. Reserve");
+  if(tab==="train")$("meta1").textContent="Woche "+wk+" · "+(intro?"Einstieg: 2 Sätze, 3–4 Wdh. Reserve":"1–2 Wdh. Reserve");
   $("list").innerHTML=PLAN[s].map((e,i)=>rowHTML(e,intro,i)).join("");
   $("hint").hidden=PLAN[s].some(e=>e.st&&S.w[e.id]!=null);
   $("doneBtn").textContent="Einheit "+s+" erledigt";
   const n=weekCount();
   $("wk").textContent="Diese Woche: "+(n===0?"noch kein Training":n===1?"1 Training":n+" Trainings")+" · Ziel 2–3";
-  const h=S.logs.slice(-6).reverse();
-  $("hist").innerHTML=h.length?h.map(l=>'<li><span>'+esc(dayLabel(l.d))+'</span><span class="s">Einheit '+esc(l.s)+'</span></li>').join(""):'<li><span>Noch keine Einträge</span></li>';
   if(lastDone){$("banner").hidden=false;$("bannerText").textContent="Einheit "+lastDone.s+" am "+dayLabel(lastDone.d)+" gespeichert. Als Nächstes: "+next()+"."}
   else $("banner").hidden=true;
   if(editing){const i=$("edit");if(i){i.focus();i.select()}}
 }
+
+// ---------- Logbuch ----------
+const sgn=v=>(v>0?"+":v<0?"−":"±")+fmt(Math.abs(v));
+const monthLabel=s=>parseD(s).toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+function prevW(idx,id){for(let j=idx-1;j>=0;j--){const v=S.logs[j].w[id];if(v!=null)return v}return null}
+function renderLog(){
+  if(!S.logs.length){$("logBody").innerHTML='<p class="empty">Noch keine Trainings. Tippe nach dem Training auf „Einheit erledigt“, dann steht es hier mit allen Gewichten.</p>';return}
+  let html="",month="";
+  for(let i=S.logs.length-1;i>=0;i--){
+    const l=S.logs[i],m=monthLabel(l.d);
+    if(m!==month){if(month)html+="</ul>";html+='<h2 class="month">'+esc(m)+'</h2><ul class="logs">';month=m}
+    let ups=0;
+    const rows=PLAN[l.s].filter(e=>e.st&&l.w[e.id]!=null).map(e=>{
+      const v=l.w[e.id],p=prevW(i,e.id);let d;
+      if(p==null)d='<span class="eq">neu</span>';
+      else if(v>p){ups++;d='<span class="up">▲ '+sgn(v-p)+'</span>'}
+      else if(v<p)d='<span class="dn">▼ '+sgn(v-p)+'</span>';
+      else d='<span class="eq">=</span>';
+      return '<tr><td>'+esc(e.n)+'</td><td class="kg">'+fmt(v)+'</td><td>'+d+'</td></tr>'}).join("");
+    const sub=rows?(ups?ups+"× mehr Gewicht":"Gewichte gehalten"):"ohne Gewichte";
+    html+='<li><details'+(i===S.logs.length-1?" open":"")+'><summary><span class="ld">'+esc(dayLabel(l.d))+'<small>'+sub+'</small></span><span class="ls">Einheit '+esc(l.s)+'</span></summary>'+
+      (rows?'<table class="lt"><thead><tr><th>Übung</th><th>kg</th><th>zum letzten Mal</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
+      '<button type="button" class="del'+(armed===i?" arm":"")+'" data-del="'+i+'">'+(armed===i?"Wirklich löschen? Nochmal tippen":"Eintrag löschen")+'</button></details></li>';
+  }
+  $("logBody").innerHTML=html+"</ul>";
+}
+$("logBody").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-del]");if(!b)return;
+  const i=Number(b.dataset.del);
+  if(armed!==i){armed=i;render();return}
+  armed=null;S.logs.splice(i,1);lastDone=null;save();render();
+});
+
+// ---------- Entwicklung ----------
+function series(id){const out=[];S.logs.forEach(l=>{const v=l.w[id];if(v!=null&&isFinite(v))out.push({d:l.d,t:parseD(l.d).getTime(),v})});return out}
+function niceStep(r){const raw=r/3,m=Math.pow(10,Math.floor(Math.log10(raw)));for(const f of [1,2,2.5,5,10])if(f*m>=raw)return f*m;return 10*m}
+function chartSVG(pts,W,H){
+  const L=36,R=44,T=12,B=22,pw=Math.max(40,W-L-R),ph=H-T-B;
+  let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));
+  if(hi-lo<5){const c=(hi+lo)/2;lo=c-2.5;hi=c+2.5}
+  const st=niceStep(hi-lo);lo=Math.max(0,Math.floor(lo/st)*st);hi=Math.ceil(hi/st)*st;
+  const t0=pts[0].t,t1=pts[pts.length-1].t;
+  const x=t=>L+(t1===t0?pw/2:(t-t0)/(t1-t0)*pw),y=v=>T+ph-(v-lo)/(hi-lo)*ph;
+  let g="";
+  for(let v=lo;v<=hi+1e-9;v+=st)g+='<line class="gl" x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="ax" x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v)+'</text>';
+  const fd=s=>parseD(s).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"});
+  g+='<text class="ax" x="'+x(t0)+'" y="'+(H-4)+'" text-anchor="'+(t1===t0?"middle":"start")+'">'+fd(pts[0].d)+'</text>';
+  if(t1!==t0)g+='<text class="ax" x="'+x(t1)+'" y="'+(H-4)+'" text-anchor="end">'+fd(pts[pts.length-1].d)+'</text>';
+  if(pts.length>1)g+='<polyline class="ln" points="'+pts.map(p=>x(p.t)+","+y(p.v)).join(" ")+'"/>';
+  g+='<line class="xh" id="" x1="0" x2="0" y1="'+T+'" y2="'+(T+ph)+'" visibility="hidden"/>';
+  g+=pts.map(p=>'<circle class="pt" cx="'+x(p.t)+'" cy="'+y(p.v)+'" r="4"/>').join("");
+  const lp=pts[pts.length-1];
+  g+='<text class="lbl" x="'+(x(lp.t)+8)+'" y="'+(y(lp.v)+6)+'">'+fmt(lp.v)+'</text>';
+  return {svg:g,xs:pts.map(p=>x(p.t))};
+}
+function renderProg(){
+  const body=$("progBody");
+  if(!S.logs.length){body.innerHTML='<p class="empty">Noch keine Trainings. Nach dem ersten „Einheit erledigt“ siehst du hier, wie sich deine Gewichte entwickeln.</p>';return}
+  let html="";
+  ["A","B"].forEach(s=>{
+    html+='<h2 class="grp">Einheit '+s+'</h2>';
+    PLAN[s].filter(e=>e.st).forEach(e=>{
+      const pts=series(e.id);
+      if(!pts.length){html+='<article class="pc"><div class="top"><h3>'+esc(e.n)+'</h3></div><p class="few">Noch kein Gewicht geloggt.</p></article>';return}
+      const f=pts[0],l=pts[pts.length-1],d=l.v-f.v;
+      const chg=pts.length===1?"1 Training · Kurve ab dem 2. Training":'<b>'+sgn(d)+' kg</b> seit '+esc(dayLabel(f.d))+' · '+pts.length+' Trainings';
+      html+='<article class="pc"><div class="top"><h3>'+esc(e.n)+(e.sub&&/pro Hand/.test(e.sub)?' <small class="few">pro Hand</small>':'')+'</h3><div class="big">'+fmt(l.v)+'<small>kg</small></div></div>'+
+        '<p class="chg">'+chg+'</p><div class="chart" data-id="'+e.id+'" role="img" aria-label="'+esc(e.n)+': '+pts.map(p=>dayLabel(p.d)+" "+fmt(p.v)+" kg").join(", ")+'"></div></article>';
+    });
+  });
+  body.innerHTML=html;
+  body.querySelectorAll(".chart").forEach(c=>{
+    const pts=series(c.dataset.id),W=c.clientWidth,H=c.clientHeight,r=chartSVG(pts,W,H);
+    c.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+r.svg+'</svg><div class="tip" hidden></div>';
+    const xh=c.querySelector(".xh"),tip=c.querySelector(".tip");
+    const show=ev=>{const bx=c.getBoundingClientRect(),px=ev.clientX-bx.left;let k=0;r.xs.forEach((v,i)=>{if(Math.abs(v-px)<Math.abs(r.xs[k]-px))k=i});
+      xh.setAttribute("x1",r.xs[k]);xh.setAttribute("x2",r.xs[k]);xh.setAttribute("visibility","visible");
+      tip.hidden=false;tip.textContent=dayLabel(pts[k].d)+" · "+fmt(pts[k].v)+" kg";
+      tip.style.left=Math.min(Math.max(r.xs[k],tip.offsetWidth/2),W-tip.offsetWidth/2)+"px"};
+    c.addEventListener("pointermove",show);c.addEventListener("pointerdown",show);
+    c.addEventListener("pointerleave",ev=>{if(ev.pointerType==="mouse"){tip.hidden=true;xh.setAttribute("visibility","hidden")}});
+  });
+}
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==="prog")renderProg()},150)});
+document.querySelector(".tabs").addEventListener("click",ev=>{const b=ev.target.closest("[data-tab]");if(!b)return;if(editing)commitEdit();tab=b.dataset.tab;armed=null;render();window.scrollTo({top:0})});
 
 function status(t){$("status").textContent=t}
 function save(){

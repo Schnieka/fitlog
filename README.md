@@ -3,7 +3,7 @@
 Trainingskarte fürs Gym: zwei Einheiten (A/B) mit je zehn Übungen, Gewichte per − / +,
 Anleitung mit Bildern pro Übung und ein kurzer Verlauf der letzten Trainings.
 
-- `index.html`: die ganze App (HTML, CSS, JS in einer Datei)
+- `index.html`: die ganze App (HTML, CSS, JS in einer Datei) mit drei Bereichen: Training, Logbuch, Entwicklung
 - `img/`: Übungsbilder (Start- und Endposition)
 
 Läuft als Claude-Artefakt. Dort werden die Daten in der Cloud gespeichert, sonst lokal im Browser.
