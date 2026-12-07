@@ -34,21 +34,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .head .wrap{padding-block:16px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
 .head h1{grid-column:1/-1;margin:4px 0 0;font-size:clamp(60px,19vw,112px);line-height:.88;letter-spacing:0;white-space:nowrap}
 .meta1{grid-column:1/-1;color:#bfe3f7;font:700 17px/1.3 var(--lab);text-transform:uppercase;letter-spacing:.04em}
-.brand{align-self:center;font:700 17px/1 var(--lab);letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
-.seg{display:flex;background:rgba(255,255,255,.12);border-radius:var(--r);padding:3px;align-self:center}
-.seg button{min-width:56px;height:52px;border-radius:var(--r);color:#fff;font:400 28px var(--disp)}
-.seg[hidden]{display:none}
+.brand{grid-column:1/-1;font:700 17px/1 var(--lab);letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.ab{display:inline-flex;gap:.08em;margin-left:.16em;vertical-align:top}
+.ab[hidden]{display:none}
+.ab button{font:inherit;line-height:inherit;min-width:44px;padding:0 .02em;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.55);text-transform:uppercase}
+.ab button[aria-pressed=true]{color:var(--acc);-webkit-text-stroke:0}
+.ab button:focus-visible{outline-offset:-2px}
 .head h1.long{font-size:clamp(48px,14.5vw,96px)}
-.seg button[aria-pressed=true]{background:var(--acc);color:#0f2342}
+.head h1.tr{font-size:clamp(56px,17.5vw,112px)}
 </style>
 <header class="head">
   <div class="wrap">
     <div class="brand">fitlog</div>
-    <div class="seg" role="group" aria-label="Einheit wählen">
-      <button type="button" id="segA" data-s="A" aria-pressed="true">A</button>
-      <button type="button" id="segB" data-s="B" aria-pressed="false">B</button>
-    </div>
-    <h1 class="cond" id="title">Einheit A</h1>
+    <h1 class="cond" id="title"><span id="tWord">Einheit</span><span class="ab" role="group" aria-label="Einheit wählen"><button type="button" id="segA" data-s="A" aria-pressed="true" aria-label="Einheit A">A</button><button type="button" id="segB" data-s="B" aria-pressed="false" aria-label="Einheit B">B</button></span></h1>
     <div class="meta1" id="meta1">Woche 1 · Einstieg: 2 Sätze, 3–4 Wdh. Reserve</div>
   </div>
 </header>
@@ -289,11 +287,11 @@ function rowHTML(e,intro,i){
 function render(){
   const s=cur(), wk=weekNo(), intro=wk<=3;
   ["train","log","prog"].forEach(t=>{const id={train:"Train",log:"Log",prog:"Prog"}[t];$("t"+id).setAttribute("aria-selected",tab===t);$("v"+id).hidden=tab!==t});
-  document.querySelector(".seg").hidden=tab!=="train";
-  if(tab==="log"){$("title").textContent="Logbuch";$("meta1").textContent=S.logs.length?S.logs.length+(S.logs.length===1?" Training":" Trainings")+" seit "+dayLabel(S.logs[0].d):"Noch keine Trainings";renderLog()}
-  if(tab==="prog"){$("title").textContent="Entwicklung";$("meta1").textContent="Gewicht pro Übung, Training für Training";renderProg()}
-  if(tab==="train")$("title").textContent="Einheit "+s;
-  $("title").classList.toggle("long",$("title").textContent.length>9);
+  document.querySelector(".ab").hidden=tab!=="train";
+  if(tab==="log"){$("tWord").textContent="Logbuch";$("meta1").textContent=S.logs.length?S.logs.length+(S.logs.length===1?" Training":" Trainings")+" seit "+dayLabel(S.logs[0].d):"Noch keine Trainings";renderLog()}
+  if(tab==="prog"){$("tWord").textContent="Entwicklung";$("meta1").textContent="Gewicht pro Übung, Training für Training";renderProg()}
+  if(tab==="train")$("tWord").textContent="Einheit";
+  $("title").classList.toggle("long",tab==="prog");$("title").classList.toggle("tr",tab==="train");
   $("segA").setAttribute("aria-pressed",s==="A");$("segB").setAttribute("aria-pressed",s==="B");
   if(tab==="train")$("meta1").textContent="Woche "+wk+" · "+(intro?"Einstieg: 2 Sätze, 3–4 Wdh. Reserve":"1–2 Wdh. Reserve");
   $("list").innerHTML=PLAN[s].map((e,i)=>rowHTML(e,intro,i)).join("");
@@ -443,7 +441,7 @@ $("list").addEventListener("click",ev=>{
 $("list").addEventListener("keydown",ev=>{if(ev.target.id==="edit"){if(ev.key==="Enter"){ev.preventDefault();commitEdit();render()}if(ev.key==="Escape"){editing=null;render()}}});
 $("list").addEventListener("focusout",ev=>{if(ev.target.id!=="edit")return;const id=commitEdit();if(id)setTimeout(()=>{if(editing!==id)refreshRow(id)},0)});
 
-document.querySelector(".seg").addEventListener("click",ev=>{const b=ev.target.closest("[data-s]");if(!b)return;view=b.dataset.s===next()?null:b.dataset.s;lastDone=null;render()});
+document.querySelector(".ab").addEventListener("click",ev=>{const b=ev.target.closest("[data-s]");if(!b)return;view=b.dataset.s===next()?null:b.dataset.s;lastDone=null;render()});
 
 $("doneBtn").addEventListener("click",()=>{
   if(editing){commitEdit();render()}
