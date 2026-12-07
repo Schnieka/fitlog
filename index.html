@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>fitlog</title>
-<meta name="claude:search" content="Gym- und Fasten-Tracker: Trainingskarte mit zwei Einheiten A und B, Gewichte per Plus und Minus, Logbuch und Gewichtsverlauf pro Übung. Fasten-Timer mit Fortschrittsring, Fastenzielen von 13 bis 36 Stunden, Phasen, Statistik und Verlauf, ähnlich einer Intervallfasten-App. Kräftiges Design in Navy und Blau.">
+<meta name="claude:search" content="Gym- und Fasten-Tracker: Trainingskarte mit zwei Einheiten A und B, Gewichte per Plus und Minus, Logbuch und Gewichtsverlauf pro Übung. Fasten-Timer für 16:8 mit Fortschrittsring, Phasen, Statistik und Verlauf, ähnlich einer Intervallfasten-App. Kräftiges Design in Navy und Blau.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -180,11 +180,6 @@ body{padding-bottom:var(--navh)}
 .fbtn.stop{background:var(--navy);color:#fff;box-shadow:0 5px 0 #0b1a2e}
 :root[data-theme=dark] .fbtn.stop{background:#bfe3f7;color:#0f2342}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fbtn.stop{background:#bfe3f7;color:#0f2342}}
 .fbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
-.goals{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
-.goals .k{width:100%;font:700 13px var(--lab);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
-.goals button{min-width:56px;height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:var(--r);font:400 20px var(--disp)}
-.goals button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-:root[data-theme=dark] .goals button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0f2342}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .goals button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0f2342}}
 .phases{list-style:none;margin:6px 0 0;padding:0}
 .phases li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:2px solid var(--rule);color:var(--mut)}
 .phases li b{font:400 20px/1.1 var(--disp)}
@@ -219,7 +214,6 @@ body{padding-bottom:var(--navh)}
   <div class="ring" id="ring"></div>
   <div class="times" id="ftimes"></div>
   <button type="button" class="fbtn" id="fBtn">Fasten starten</button>
-  <div class="goals" role="group" aria-label="Fastenziel"><span class="k">Ziel</span></div>
   <h2 class="grp">Phasen</h2>
   <ol class="phases" id="phases"></ol>
   <p class="fnote">Richtwerte. Wann dein Körper wohin umschaltet, hängt von Mahlzeit, Bewegung und Stoffwechsel ab.</p>
@@ -381,12 +375,11 @@ function render(){
 
 // ---------- Fasten ----------
 const H=36e5;
-const GOALS=[13,16,18,20,24,36];
+const GOAL=16;
 const PHASES=[[0,"Verdauung","Der Körper verarbeitet die letzte Mahlzeit, Blutzucker und Insulin sind erhöht."],
  [4,"Blutzucker sinkt","Insulin fällt, der Körper greift auf gespeicherte Kohlenhydrate (Glykogen) zurück."],
  [12,"Fettverbrennung","Die Glykogenspeicher leeren sich, Fett wird zur wichtigsten Energiequelle."],
- [16,"Ketose beginnt","Die Leber bildet vermehrt Ketonkörper als Brennstoff."],
- [24,"Tiefe Ketose","Ketonspiegel steigen weiter, der Körper ist auf Fettstoffwechsel umgestellt."]];
+ [16,"Ziel: Ketose beginnt","Die Leber bildet vermehrt Ketonkörper als Brennstoff. Ab jetzt darfst du essen."]];
 let fEdit=null, fArm=null, fErr="";
 const openFast=()=>{const f=S.fasts[S.fasts.length-1];return f&&f.e==null?f:null};
 const hm=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return Math.floor(m/60)+":"+pad(m%60)};
@@ -404,7 +397,7 @@ function ringSVG(el,g){
 }
 function fastLive(){
   const f=openFast(),now=Date.now(),last=f?null:S.fasts[S.fasts.length-1];
-  const g=f?f.g:S.goal;
+  const g=GOAL;
   // header line
   $("meta1").textContent=f?"Läuft seit "+tLabel(f.a):last?"Letztes Fasten: "+hm(last.e-last.a)+" h, beendet "+tLabel(last.e):"Kein Fasten aktiv";
   // ring
@@ -415,7 +408,7 @@ function fastLive(){
     $("ring").innerHTML=ringSVG(el,g)+'<div class="rc"><span class="lab">'+lab+'</span><span class="t">'+t+'</span><span class="sub2">'+esc(sub)+'</span></div>';
   }else{
     const since=last?now-last.e:null;
-    $("ring").innerHTML=ringSVG(0,g)+'<div class="rc"><span class="lab">'+(last?"Gegessen seit":"Bereit")+'</span><span class="t">'+(last?hm(since):fmt(g)+'<small> h</small>')+'</span><span class="sub2">'+(last?"Ziel nächstes Fasten: "+fmt(g)+" h":"Ziel")+'</span></div>';
+    $("ring").innerHTML=ringSVG(0,g)+'<div class="rc"><span class="lab">'+(last?"Gegessen seit":"Bereit")+'</span><span class="t">'+(last?hm(since):fmt(g)+'<small> h</small>')+'</span><span class="sub2">'+(last?"Zuletzt "+hm(last.e-last.a)+" h gefastet":"Fasten")+'</span></div>';
   }
   $("ring").setAttribute("role","img");
   $("ring").setAttribute("aria-label",f?"Gefastet "+hm(now-f.a)+" Stunden von "+fmt(g):"Kein Fasten aktiv, Ziel "+fmt(g)+" Stunden");
@@ -425,35 +418,33 @@ function fastLive(){
 }
 function renderFast(){
   fastLive();
-  const f=openFast(),now=Date.now(),g=f?f.g:S.goal;
+  const f=openFast(),now=Date.now(),g=GOAL;
   // times
   if(f){
     const startCell=fEdit==="start"?'<input type="datetime-local" id="fStartIn" value="'+toLocalInput(f.a)+'" max="'+toLocalInput(now)+'" aria-label="Startzeit">':'<button type="button" class="v" id="fStartEd" aria-label="Startzeit ändern">'+esc(tLabel(f.a))+'</button>';
-    $("ftimes").innerHTML='<div><span class="k">Gestartet</span>'+startCell+'</div><div><span class="k">Ziel um</span><span class="v">'+esc(tLabel(f.a+g*H))+'</span></div>'+(fErr&&!String(fEdit).startsWith("h")?'<p class="ferr">'+esc(fErr)+'</p>':'');
+    $("ftimes").innerHTML='<div><span class="k">Gestartet</span>'+startCell+'</div><div><span class="k">Essen ab</span><span class="v">'+esc(tLabel(f.a+g*H))+'</span></div>'+(fErr&&!String(fEdit).startsWith("h")?'<p class="ferr">'+esc(fErr)+'</p>':'');
   }else $("ftimes").innerHTML="";
   $("ftimes").hidden=!f;
   const b=$("fBtn");b.textContent=f?"Fasten beenden":"Fasten starten";b.classList.toggle("stop",!!f);
-  // goals
-  document.querySelector(".goals").innerHTML='<span class="k">Ziel'+(f?" für dieses Fasten":"")+'</span>'+GOALS.map(x=>'<button type="button" data-g="'+x+'" aria-pressed="'+(x===g)+'">'+x+' h</button>').join("");
   renderFastStats();renderFastHist();
 }
 function renderFastStats(){
   const done=S.fasts.filter(x=>x.e!=null);
   if(!done.length){$("fstats").innerHTML='<p class="empty">Noch kein abgeschlossenes Fasten. Nach dem ersten „Fasten beenden“ erscheinen hier Schnitt, Trefferquote und Serie.</p>';return}
-  const r7=done.slice(-7),avg=r7.reduce((s,x)=>s+(x.e-x.a),0)/r7.length,hit=r7.filter(x=>x.e-x.a>=x.g*H).length;
+  const r7=done.slice(-7),avg=r7.reduce((s,x)=>s+(x.e-x.a),0)/r7.length,hit=r7.filter(x=>x.e-x.a>=GOAL*H).length;
   // streak: consecutive most recent fasts that reached goal
   let streak=0;for(let i=done.length-1;i>=0&&done[i].e-done[i].a>=done[i].g*H;i--)streak++;
-  const mx=Math.max(...r7.map(x=>Math.max(x.e-x.a,x.g*H)));
+  const mx=Math.max(...r7.map(x=>Math.max(x.e-x.a,GOAL*H)));
   $("fstats").innerHTML='<div class="stats"><div><b>'+hrs(avg)+'</b><span>Ø Stunden, letzte '+r7.length+'</span></div><div><b>'+hit+'/'+r7.length+'</b><span>Ziel erreicht</span></div><div><b>'+streak+'</b><span>Serie in Folge</span></div></div>'+
-    '<ul class="bars" aria-label="Dauer der letzten Fasten">'+r7.slice().reverse().map(x=>{const d=x.e-x.a,ok=d>=x.g*H;
-      return '<li><span class="d">'+esc(dLabel(x.a))+'</span><span class="tr" title="Ziel '+fmt(x.g)+' h"><i class="'+(ok?"hit":"")+'" style="width:'+(d/mx*100).toFixed(1)+'%"></i><u style="left:calc('+(x.g*H/mx*100).toFixed(1)+'% - 1px)"></u></span><span class="h">'+hm(d)+'</span></li>'}).join("")+'</ul>'+
-    '<p class="fnote">Balken: Dauer, blau wenn das Ziel erreicht ist. Strich: Ziel.</p>';
+    '<ul class="bars" aria-label="Dauer der letzten Fasten">'+r7.slice().reverse().map(x=>{const d=x.e-x.a,ok=d>=GOAL*H;
+      return '<li><span class="d">'+esc(dLabel(x.a))+'</span><span class="tr" title="Ziel 16 h"><i class="'+(ok?"hit":"")+'" style="width:'+(d/mx*100).toFixed(1)+'%"></i><u style="left:calc('+(GOAL*H/mx*100).toFixed(1)+'% - 1px)"></u></span><span class="h">'+hm(d)+'</span></li>'}).join("")+'</ul>'+
+    '<p class="fnote">Balken: Dauer, blau ab 16 h. Strich: 16 h.</p>';
 }
 function renderFastHist(){
   const done=S.fasts.map((x,i)=>({x,i})).filter(o=>o.x.e!=null).reverse();
   if(!done.length){$("fhist").innerHTML='<p class="empty">Noch keine Einträge.</p>';return}
-  $("fhist").innerHTML='<ul class="fl">'+done.map(({x,i})=>{const d=x.e-x.a,ok=d>=x.g*H;
-    return '<li><details'+(fEdit==="h"+i?" open":"")+'><summary><span class="ld">'+esc(dLabel(x.a))+'<small>'+esc(tLabel(x.a))+' bis '+esc(tLabel(x.e))+' · Ziel '+fmt(x.g)+' h'+(ok?" ✓":"")+'</small></span><span class="ls">'+hm(d)+' h</span></summary>'+
+  $("fhist").innerHTML='<ul class="fl">'+done.map(({x,i})=>{const d=x.e-x.a,ok=d>=GOAL*H;
+    return '<li><details'+(fEdit==="h"+i?" open":"")+'><summary><span class="ld">'+esc(dLabel(x.a))+'<small>'+esc(tLabel(x.a))+' bis '+esc(tLabel(x.e))+(ok?" · ✓":"")+'</small></span><span class="ls">'+hm(d)+' h</span></summary>'+
       '<div class="ed"><label>Start<input type="datetime-local" data-fa="'+i+'" value="'+toLocalInput(x.a)+'"></label><label>Ende<input type="datetime-local" data-fe="'+i+'" value="'+toLocalInput(x.e)+'"></label>'+
       (fErr&&fEdit==="h"+i?'<p class="err">'+esc(fErr)+'</p>':'')+'</div>'+
       '<button type="button" class="del'+(fArm===i?" arm":"")+'" data-fdel="'+i+'">'+(fArm===i?"Wirklich löschen? Nochmal tippen":"Eintrag löschen")+'</button></details></li>'}).join("")+'</ul>';
@@ -462,10 +453,9 @@ function overlaps(a,e,skip){return S.fasts.some((x,j)=>j!==skip&&a<(x.e==null?Da
 $("fBtn").addEventListener("click",()=>{
   const f=openFast(),now=Date.now();fEdit=null;fErr="";fArm=null;
   if(f){f.e=now;if(f.e-f.a<6e4)S.fasts.pop()}
-  else S.fasts.push({a:now,e:null,g:S.goal});
+  else S.fasts.push({a:now,e:null,g:GOAL});
   save();render();
 });
-document.querySelector(".goals").addEventListener("click",ev=>{const b=ev.target.closest("[data-g]");if(!b)return;const g=+b.dataset.g,f=openFast();S.goal=g;if(f)f.g=g;save();render()});
 $("ftimes").addEventListener("click",ev=>{if(ev.target.closest("#fStartEd")){fEdit="start";render();const i=$("fStartIn");if(i)i.focus()}});
 $("ftimes").addEventListener("change",ev=>{if(ev.target.id!=="fStartIn")return;const f=openFast(),t=fromLocalInput(ev.target.value);fErr="";
   if(!f)return;
