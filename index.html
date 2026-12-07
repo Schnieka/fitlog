@@ -14,7 +14,7 @@
           navy #1d3c6e ink and buttons, machine greys for muted text and rules; night ground #0e1724
    TYPE   Anton (uppercase) for titles, figures and buttons; Barlow for text; Barlow Condensed for labels
    SHAPE  hard edges (2–4px radius), heavy navy rules
-   LAYOUT one column up to 720px: sky-blue header with A/B switch, ruled list, sticky done bar */
+   LAYOUT one column up to 720px: striped navy header with A/B switch, numbered rows, ruled list, sticky done bar */
 :root{color-scheme:light dark;--bg:light-dark(#f7fafc,#0e1724);--ink:light-dark(#1c2b45,#e6eef6);--mut:light-dark(#5e6b7c,#9fb0c3);--rule:light-dark(#dde5ec,#24344a);--acc:#2fa4e7;--navy:#1d3c6e;--sky:light-dark(#d6eef9,#15304d);--soft:light-dark(#e3eaf0,#1a2638);--disp:Anton,Impact,"Arial Narrow",sans-serif;--lab:"Barlow Condensed","Arial Narrow",sans-serif;--r:3px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -30,25 +30,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <body>
 
 <style>
-.head{background:var(--sky);color:var(--ink);border-bottom:5px solid var(--navy)}
-.head .wrap{padding-block:22px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
-.head h1{margin:0;font-size:clamp(48px,14vw,72px);line-height:.95}
-.meta1{grid-column:1/-1;font:700 16px/1.3 var(--lab);text-transform:uppercase;letter-spacing:.04em}
-.brand{grid-column:1/-1;font:700 15px/1 var(--lab);letter-spacing:.18em;text-transform:uppercase;color:var(--navy)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{color:var(--acc)}}
-:root[data-theme=dark] .brand{color:var(--acc)}
-.seg{display:flex;background:var(--navy);border-radius:var(--r);padding:3px;align-self:center}
-.seg button{min-width:52px;height:44px;border-radius:var(--r);color:#fff;font:400 20px var(--disp)}
-.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.head{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 14px,transparent 14px 28px),light-dark(var(--navy),#0b1a2e);color:#fff;border-bottom:8px solid var(--acc)}
+.head .wrap{padding-block:16px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
+.head h1{grid-column:1/-1;margin:4px 0 0;font-size:clamp(60px,19vw,112px);line-height:.88;letter-spacing:0;white-space:nowrap}
+.meta1{grid-column:1/-1;color:#bfe3f7;font:700 17px/1.3 var(--lab);text-transform:uppercase;letter-spacing:.04em}
+.brand{align-self:center;font:700 17px/1 var(--lab);letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.seg{display:flex;background:rgba(255,255,255,.12);border-radius:var(--r);padding:3px;align-self:center}
+.seg button{min-width:56px;height:52px;border-radius:var(--r);color:#fff;font:400 28px var(--disp)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#0f2342}
 </style>
 <header class="head">
   <div class="wrap">
     <div class="brand">fitlog</div>
-    <h1 class="cond" id="title">Einheit A</h1>
     <div class="seg" role="group" aria-label="Einheit wählen">
       <button type="button" id="segA" data-s="A" aria-pressed="true">A</button>
       <button type="button" id="segB" data-s="B" aria-pressed="false">B</button>
     </div>
+    <h1 class="cond" id="title">Einheit A</h1>
     <div class="meta1" id="meta1">Woche 1 · Einstieg: 2 Sätze, 3–4 Wdh. Reserve</div>
   </div>
 </header>
@@ -58,25 +56,26 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .banner[hidden]{display:none}
 .banner button{font-weight:600;text-decoration:underline;min-height:44px}
 .list{list-style:none;margin:6px 0 0;padding:0}
-.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"t i c";gap:4px 12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--rule)}
-.thumb{grid-area:t;width:64px;height:64px;border-radius:var(--r);overflow:hidden;background:#d9ecf7}
+.row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;grid-template-areas:"t i c";gap:4px 12px;align-items:center;padding:12px 0;border-bottom:2px solid var(--rule)}
+.thumb{grid-area:t;position:relative;width:68px;height:68px;border-radius:var(--r);overflow:hidden;background:#d9ecf7}
+.thumb .no{position:absolute;left:0;top:0;min-width:24px;padding:3px 4px 2px;background:var(--navy);color:#fff;font:400 15px/1 var(--disp);text-align:center}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .info{grid-area:i}
-.name{display:block;width:100%;font-weight:800;font-size:18px;line-height:1.25;text-align:left;min-height:28px;overflow-wrap:anywhere;hyphens:auto}
+.name{display:block;width:100%;font:800 21px/1.1 var(--lab);text-transform:uppercase;letter-spacing:.01em;text-align:left;min-height:28px;overflow-wrap:anywhere;hyphens:auto}
 .meta{color:var(--mut);font:600 15px/1.3 var(--lab);text-transform:uppercase;letter-spacing:.03em}
 .ctl{grid-area:c;display:flex;align-items:center;gap:4px}
-.step{width:44px;height:44px;border-radius:var(--r);font:800 32px/1 Barlow,sans-serif;display:grid;place-items:center;padding-bottom:3px;background:var(--soft);border:2px solid var(--rule)}
+.step{width:48px;height:48px;border-radius:var(--r);font:800 32px/1 Barlow,sans-serif;display:grid;place-items:center;padding-bottom:3px;background:var(--soft);border:2px solid var(--rule)}
 .step.plus{border-color:transparent}
 .step.plus{background:var(--navy);color:#fff}
 :root[data-theme=dark] .step.plus{background:var(--acc);color:#0f2342}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .step.plus{background:var(--acc);color:#0f2342}}
-.val{min-width:74px;height:44px;display:flex;align-items:baseline;justify-content:center;gap:3px;padding-top:4px}
-.val b{font:400 30px/1 var(--disp);font-variant-numeric:tabular-nums}
+.val{min-width:86px;height:44px;display:flex;align-items:baseline;justify-content:center;gap:3px;padding-top:4px}
+.val b{font:400 40px/1 var(--disp);font-variant-numeric:tabular-nums}
 .val small{font-size:13px;color:var(--mut)}
 .val.empty b{color:var(--mut)}
 .ctl input{width:74px;height:44px;font:400 26px var(--disp);text-align:center;border:3px solid var(--acc);border-radius:var(--r);background:var(--bg);color:var(--ink)}
 .bw{font-size:14px;color:var(--mut);padding-inline:6px;white-space:nowrap}
-@media(max-width:460px){.row{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 10px}.thumb{width:52px;height:52px;border-radius:var(--r)}.name{font-size:16px}.meta{font-size:13px}.val{min-width:60px}.val b{font-size:26px}.val small{display:none}.ctl{gap:2px}.ctl input{width:64px}}
+@media(max-width:460px){.row{grid-template-columns:56px minmax(0,1fr) auto;gap:4px 10px}.thumb{width:56px;height:56px;border-radius:var(--r)}.name{font-size:19px}.meta{font-size:13px}.val{min-width:72px}.val b{font-size:34px}.val small{display:none}.ctl{gap:2px}.ctl input{width:64px}}
 @media(max-width:380px){.val{min-width:50px}.row{gap:4px 8px}}
 @media(max-width:330px){.row{grid-template-areas:"t i" "t c";grid-template-columns:52px minmax(0,1fr)}.ctl{justify-self:start}}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
@@ -89,9 +88,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 <style>
 .done{position:sticky;bottom:0;background:var(--bg);border-top:3px solid var(--navy);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));margin-top:8px}
-.done button{width:100%;height:60px;text-transform:uppercase;letter-spacing:.03em;border-radius:var(--r);background:var(--navy);color:#fff;font:400 26px var(--disp)}
-:root[data-theme=dark] .done button{background:var(--acc);color:#0f2342}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .done button{background:var(--acc);color:#0f2342}}
+.done button{width:100%;height:68px;text-transform:uppercase;letter-spacing:.03em;border-radius:var(--r);background:var(--acc);color:#0f2342;font:400 32px var(--disp);box-shadow:0 5px 0 var(--navy);margin-bottom:5px}
+.done button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--navy)}
+:root[data-theme=dark] .done button{box-shadow:0 5px 0 #0b1a2e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .done button{box-shadow:0 5px 0 #0b1a2e}}
 .status{font-size:13px;color:var(--mut);text-align:center;margin-top:6px;min-height:18px}
 </style>
 <div class="done"><div class="wrap">
@@ -101,7 +101,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 <style>
 .foot{padding-block:28px 40px}
-.foot h2{font-size:30px;margin:0 0 8px;line-height:1.1}
+.foot h2{font-size:40px;margin:0 0 8px;line-height:1.1}
 .wk{font-size:15px;margin:0 0 10px}
 .hist{list-style:none;margin:0;padding:0}
 .hist li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:2px solid var(--rule);font-size:15px}
@@ -122,7 +122,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .sheet .bar{position:sticky;top:0;background:var(--bg);border-bottom:3px solid var(--navy);z-index:1}
 .sheet .bar .wrap{display:flex;align-items:center;height:56px}
 .back{font:700 17px var(--lab);text-transform:uppercase;letter-spacing:.06em;min-height:44px;padding-right:12px}
-.sheet h2{font-size:clamp(40px,11vw,60px);line-height:1.05;margin:18px 0 4px}
+.sheet h2{font-size:clamp(52px,15vw,80px);line-height:1.05;margin:18px 0 4px}
 .sub{color:var(--mut);margin:0 0 14px;font:700 17px var(--lab);text-transform:uppercase;letter-spacing:.04em}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .figs.one{grid-template-columns:minmax(0,1fr);max-width:420px}
@@ -130,7 +130,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .figs img{width:100%;aspect-ratio:1;border-radius:var(--r);display:block;background:#d9ecf7}
 .figs figcaption{font:700 14px var(--lab);text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-top:4px}
 .note{background:var(--soft);border-left:5px solid var(--acc);border-radius:var(--r);padding:10px 14px;margin:14px 0 0;font-size:15px}
-.sheet h3{font-size:26px;margin:22px 0 6px}
+.sheet h3{font-size:32px;margin:22px 0 6px}
 .sheet ol,.sheet ul{margin:0;padding-left:1.3em}
 .sheet li{margin:6px 0;max-width:62ch}
 </style>
@@ -205,7 +205,7 @@ const cur=()=>view||next();
 function weekNo(){if(!S.logs.length)return 1;const days=Math.round((parseD(today())-parseD(S.logs[0].d))/864e5);return Math.max(1,Math.floor(days/7)+1)}
 function weekCount(){const t=parseD(today());const mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));return S.logs.filter(l=>parseD(l.d)>=mon).length}
 
-function rowHTML(e,intro){
+function rowHTML(e,intro,i){
   const w=S.w[e.id];
   const sets=intro?Math.min(2,e.s):e.s;
   const img="img/"+e.id+"-"+(e.img||"peak")+".webp";
@@ -216,7 +216,7 @@ function rowHTML(e,intro){
     '<button type="button" class="val'+(w==null?" empty":"")+'" data-edit="1" aria-label="Gewicht eintragen"><b>'+esc(fmt(w))+'</b><small>kg</small></button>'+
     '<button type="button" class="step plus" data-d="1" aria-label="'+esc(e.n)+' mehr Gewicht">+</button>';
   return '<li class="row" data-id="'+e.id+'">'+
-    '<button type="button" class="thumb" data-open="1" aria-label="Anleitung: '+esc(e.n)+'"><img src="'+img+'" alt="" width="64" height="64"></button>'+
+    '<button type="button" class="thumb" data-open="1" aria-label="Anleitung: '+esc(e.n)+'"><img src="'+img+'" alt="" width="64" height="64"><span class="no">'+pad(i+1)+'</span></button>'+
     '<div class="info"><button type="button" class="name" data-open="1">'+esc(e.n)+'</button>'+
     '<div class="meta">'+sets+' × '+esc(e.r)+(e.sub?' · '+esc(e.sub):'')+'</div></div>'+
     '<div class="ctl">'+ctl+'</div></li>';
@@ -227,7 +227,7 @@ function render(){
   $("title").textContent="Einheit "+s;
   $("segA").setAttribute("aria-pressed",s==="A");$("segB").setAttribute("aria-pressed",s==="B");
   $("meta1").textContent="Woche "+wk+" · "+(intro?"Einstieg: 2 Sätze, 3–4 Wdh. Reserve":"1–2 Wdh. Reserve");
-  $("list").innerHTML=PLAN[s].map(e=>rowHTML(e,intro)).join("");
+  $("list").innerHTML=PLAN[s].map((e,i)=>rowHTML(e,intro,i)).join("");
   $("hint").hidden=PLAN[s].some(e=>e.st&&S.w[e.id]!=null);
   $("doneBtn").textContent="Einheit "+s+" erledigt";
   const n=weekCount();
@@ -273,7 +273,7 @@ function commitEdit(){
 }
 function refreshRow(id){
   const li=$("list").querySelector('.row[data-id="'+id+'"]'),e=findEx(id);
-  if(li&&e&&PLAN[cur()].includes(e))li.outerHTML=rowHTML(e,weekNo()<=3);
+  if(li&&e&&PLAN[cur()].includes(e))li.outerHTML=rowHTML(e,weekNo()<=3,PLAN[cur()].indexOf(e));
   $("hint").hidden=PLAN[cur()].some(e=>e.st&&S.w[e.id]!=null);
 }
 
