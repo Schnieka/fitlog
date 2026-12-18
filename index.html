@@ -107,6 +107,26 @@ body{padding-bottom:var(--navh)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .done button{box-shadow:0 5px 0 #0b1a2e}}
 .status{font-size:13px;color:var(--mut);text-align:center;margin-top:6px;min-height:18px}
 </style>
+<style>
+.nbox{margin:18px 0 0}
+.nbox label,.nlab{display:block;font:700 14px var(--lab);text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 6px}
+.nrow{display:flex;gap:6px;align-items:stretch}
+.nrow textarea{flex:1;min-height:64px;resize:vertical;font:500 16px/1.4 Barlow,sans-serif;border:2px solid var(--rule);border-radius:var(--r);background:var(--bg);color:var(--ink);padding:8px 10px}
+.nrow textarea:focus{border-color:var(--acc);outline:0}
+.mic{flex:none;width:52px;border-radius:var(--r);background:var(--navy);color:#fff;display:grid;place-items:center}
+.mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4}
+.mic[hidden]{display:none}
+.mic.on{background:#c0392b;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.nhint{font-size:13px;color:var(--mut);margin:4px 0 0}
+.rnote{display:block;font:500 14px/1.3 Barlow,sans-serif;color:var(--ink);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnote{margin:0 0 10px}
+</style>
+<div class="wrap"><div class="nbox">
+  <label for="draft">Notiz zum Training</label>
+  <div class="nrow"><textarea id="draft" rows="2" placeholder="Wie lief’s? Zum Beispiel: Seitstütz schwer, Arme platt."></textarea><button type="button" class="mic" data-mic="draft" aria-label="Notiz diktieren" hidden></button></div>
+  <p class="nhint micHint">Diktieren: Mikrofon-Taste deiner Handy-Tastatur.</p>
+</div></div>
 <div class="done"><div class="wrap">
   <button type="button" id="doneBtn">Einheit A erledigt</button>
   <div class="status" id="status" aria-live="polite"></div>
@@ -261,6 +281,9 @@ body{padding-bottom:var(--navh)}
     <p class="sub" id="dSub"></p>
     <div class="figs" id="dFigs"></div>
     <p class="note" id="dNote" hidden></p>
+    <div class="nbox"><label for="exNote">Meine Notiz</label>
+      <div class="nrow"><textarea id="exNote" rows="2" placeholder="Zum Beispiel: Sitz Stufe 4, Polster auf 3."></textarea><button type="button" class="mic" data-mic="exNote" aria-label="Notiz diktieren" hidden></button></div>
+      <p class="nhint micHint">Wird in der Übungsliste angezeigt. Diktieren: Mikrofon-Taste deiner Handy-Tastatur.</p></div>
     <h3 class="cond">So geht's</h3>
     <ol id="dSteps"></ol>
     <h3 class="cond">Darauf achten</h3>
@@ -314,16 +337,19 @@ const fmt=n=>n==null?"–":String(Math.round(n*100)/100).replace(".",",");
 const dayLabel=s=>parseD(s).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
 const findEx=id=>PLAN.A.concat(PLAN.B).find(e=>e.id===id);
 
-let S={w:{},logs:[],fasts:[],goal:16};
+let S={w:{},logs:[],fasts:[],goal:16,n:{},draft:""};
 let view=null, editing=null, lastDone=null, tab="train", armed=null;
 let db=null, ref=null, dirty=false, writing=false, timer=null, mode="local", retry=1500;
 
 function norm(d){
-  const o={w:{},logs:[],fasts:[],goal:16};
+  const o={w:{},logs:[],fasts:[],goal:16,n:{},draft:""};
+  const txt=v=>typeof v==="string"?v.slice(0,2000):"";
+  if(d&&d.n&&typeof d.n==="object")for(const k in d.n){const t=txt(d.n[k]).trim();if(t)o.n[k]=t}
+  if(d)o.draft=txt(d.draft);
   if(d&&Array.isArray(d.fasts))o.fasts=d.fasts.filter(f=>f&&isFinite(f.a)&&(f.e==null||(isFinite(f.e)&&f.e>f.a))).map(f=>({a:+f.a,e:f.e==null?null:+f.e,g:isFinite(f.g)&&f.g>0?+f.g:16})).sort((x,y)=>x.a-y.a);
   if(d&&isFinite(d.goal)&&d.goal>0)o.goal=+d.goal;
   if(d&&typeof d.w==="object"&&d.w)for(const k in d.w){const v=Number(d.w[k]);if(isFinite(v)&&v>=0)o.w[k]=v}
-  if(d&&Array.isArray(d.logs))o.logs=d.logs.filter(l=>l&&/^\d{4}-\d{2}-\d{2}$/.test(l.d)&&(l.s==="A"||l.s==="B")).map(l=>({d:l.d,s:l.s,w:(l.w&&typeof l.w==="object")?l.w:{}}));
+  if(d&&Array.isArray(d.logs))o.logs=d.logs.filter(l=>l&&/^\d{4}-\d{2}-\d{2}$/.test(l.d)&&(l.s==="A"||l.s==="B")).map(l=>({d:l.d,s:l.s,w:(l.w&&typeof l.w==="object")?l.w:{},note:txt(l.note)}));
   return o;
 }
 function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r))}catch(e){}}
@@ -347,7 +373,7 @@ function rowHTML(e,intro,i){
   return '<li class="row" data-id="'+e.id+'">'+
     '<button type="button" class="thumb" data-open="1" aria-label="Anleitung: '+esc(e.n)+'"><img src="'+img+'" alt="" width="64" height="64"><span class="no">'+pad(i+1)+'</span></button>'+
     '<div class="info"><button type="button" class="name" data-open="1">'+esc(e.n)+'</button>'+
-    '<div class="meta">'+sets+' × '+esc(e.r)+(e.sub?' · '+esc(e.sub):'')+'</div></div>'+
+    '<div class="meta">'+sets+' × '+esc(e.r)+(e.sub?' · '+esc(e.sub):'')+'</div>'+(S.n[e.id]?'<span class="rnote">✎ '+esc(S.n[e.id])+'</span>':'')+'</div>'+
     '<div class="ctl">'+ctl+'</div></li>';
 }
 
@@ -364,6 +390,7 @@ function render(){
   $("segA").setAttribute("aria-pressed",s==="A");$("segB").setAttribute("aria-pressed",s==="B");
   if(tab==="train")$("meta1").textContent="Woche "+wk+" · "+(intro?"Einstieg: 2 Sätze, 3–4 Wdh. Reserve":"1–2 Wdh. Reserve");
   $("list").innerHTML=PLAN[s].map((e,i)=>rowHTML(e,intro,i)).join("");
+  if(document.activeElement!==$("draft"))$("draft").value=S.draft||"";
   $("hint").hidden=PLAN[s].some(e=>e.st&&S.w[e.id]!=null);
   $("doneBtn").textContent="Einheit "+s+" erledigt";
   const n=weekCount();
@@ -473,6 +500,33 @@ $("fhist").addEventListener("click",ev=>{const b=ev.target.closest("[data-fdel]"
 setInterval(()=>{if(tab==="fast"&&!document.hidden)fastLive()},1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab==="fast")renderFast()});
 
+// ---------- Notizen & Diktat ----------
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+let dict=null, dictTarget=null;
+let nT;const noteSave=()=>{clearTimeout(nT);nT=setTimeout(save,400)};
+$("draft").addEventListener("input",ev=>{S.draft=ev.target.value;noteSave()});
+$("exNote").addEventListener("input",ev=>{const id=ev.target.dataset.id;if(!id)return;const t=ev.target.value.trim();if(t)S.n[id]=ev.target.value;else delete S.n[id];noteSave()});
+$("exNote").addEventListener("change",()=>{render()});
+$("logBody").addEventListener("input",ev=>{const i=ev.target.dataset.lnote;if(i==null)return;const l=S.logs[+i];if(l){l.note=ev.target.value;noteSave()}});
+function micUI(){document.querySelectorAll(".mic").forEach(b=>{b.hidden=!dict;if(!b.innerHTML)b.innerHTML=MIC;const on=dictTarget===b.dataset.mic;b.classList.toggle("on",on);b.setAttribute("aria-label",on?"Diktat stoppen":"Notiz diktieren")});
+  document.querySelectorAll(".micHint").forEach(h=>h.hidden=!!dict)}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest(".mic");if(!b||!dict)return;
+  const id=b.dataset.mic;
+  if(dictTarget===id){dict.stop().catch(()=>{});return}
+  if(dictTarget)dict.stop().catch(()=>{});
+  dictTarget=id;micUI();
+  dict.start().catch(err=>{dictTarget=null;micUI();if(err&&(err.code==="not_granted"||err.message==="not_granted")){dict=null;micUI()}});
+});
+function dictAppend(text){const t=dictTarget&&document.getElementById(dictTarget);if(!t||!text)return;t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+text.trim();t.dispatchEvent(new Event("input",{bubbles:true}))}
+async function initDictation(){
+  try{if(!window.claude||!window.claude.use)return;const d=await window.claude.use("dictation");if(!d)return;dict=d;
+    d.onFinal(({text})=>dictAppend(text));
+    d.onState(({state})=>{if(state!=="listening"){dictTarget=null;micUI()}});
+    micUI();
+  }catch(e){}
+}
+
 // ---------- Logbuch ----------
 const sgn=v=>(v>0?"+":v<0?"−":"±")+fmt(Math.abs(v));
 const monthLabel=s=>parseD(s).toLocaleDateString("de-DE",{month:"long",year:"numeric"});
@@ -483,17 +537,19 @@ function renderLog(){
   for(let i=S.logs.length-1;i>=0;i--){
     const l=S.logs[i],m=monthLabel(l.d);
     if(m!==month){if(month)html+="</ul>";html+='<h2 class="month">'+esc(m)+'</h2><ul class="logs">';month=m}
-    let ups=0;
+    let ups=0,hadPrev=false;
     const rows=PLAN[l.s].filter(e=>e.st&&l.w[e.id]!=null).map(e=>{
       const v=l.w[e.id],p=prevW(i,e.id);let d;
+      if(p!=null)hadPrev=true;
       if(p==null)d='<span class="eq">neu</span>';
       else if(v>p){ups++;d='<span class="up">▲ '+sgn(v-p)+'</span>'}
       else if(v<p)d='<span class="dn">▼ '+sgn(v-p)+'</span>';
       else d='<span class="eq">=</span>';
       return '<tr><td>'+esc(e.n)+'</td><td class="kg">'+fmt(v)+'</td><td>'+d+'</td></tr>'}).join("");
-    const sub=rows?(ups?ups+"× mehr Gewicht":"Gewichte gehalten"):"ohne Gewichte";
+    const sub=rows?(ups?ups+"× mehr Gewicht":hadPrev?"Gewichte gehalten":"Startgewichte"):"ohne Gewichte";
     html+='<li><details'+(i===S.logs.length-1?" open":"")+'><summary><span class="ld">'+esc(dayLabel(l.d))+'<small>'+sub+'</small></span><span class="ls">Einheit '+esc(l.s)+'</span></summary>'+
       (rows?'<table class="lt"><thead><tr><th>Übung</th><th>kg</th><th>zum letzten Mal</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
+      '<div class="nbox lnote"><label for="ln'+i+'">Notiz</label><div class="nrow"><textarea id="ln'+i+'" data-lnote="'+i+'" rows="2" placeholder="Noch keine Notiz">'+esc(l.note||"")+'</textarea><button type="button" class="mic" data-mic="ln'+i+'" aria-label="Notiz diktieren"'+(dict?'':' hidden')+'></button></div></div>'+
       '<button type="button" class="del'+(armed===i?" arm":"")+'" data-del="'+i+'">'+(armed===i?"Wirklich löschen? Nochmal tippen":"Eintrag löschen")+'</button></details></li>';
   }
   $("logBody").innerHTML=html+"</ul>";
@@ -617,12 +673,13 @@ $("doneBtn").addEventListener("click",()=>{
   const s=cur(),d=today(),l=S.logs[S.logs.length-1];
   if(l&&l.d===d&&l.s===s){lastDone=l;render();return}
   const w={};PLAN[s].forEach(e=>{if(e.st&&S.w[e.id]!=null)w[e.id]=S.w[e.id]});
-  lastDone={d,s,w};S.logs.push(lastDone);view=null;
+  const note=$("draft").value.trim();
+  lastDone={d,s,w,note};S.logs.push(lastDone);view=null;S.draft="";$("draft").value="";
   save();render();window.scrollTo({top:0,behavior:"smooth"});
 });
 $("undo").addEventListener("click",()=>{
   const l=S.logs[S.logs.length-1];
-  if(lastDone&&l&&l.d===lastDone.d&&l.s===lastDone.s){S.logs.pop();view=lastDone.s}
+  if(lastDone&&l&&l.d===lastDone.d&&l.s===lastDone.s){S.logs.pop();view=lastDone.s;if(l.note){S.draft=l.note;$("draft").value=l.note}}
   lastDone=null;save();render();
 });
 
@@ -637,6 +694,7 @@ function showD(id){
   $("dFigs").className="figs"+(imgs.length===1?" one":"");
   $("dFigs").innerHTML=imgs.map(p=>'<figure><img src="img/'+id+'-'+p[0]+'.webp" alt="'+esc(e.n)+(p[1]?" – "+p[1]:"")+'">'+(p[1]?'<figcaption>'+p[1]+'</figcaption>':'')+'</figure>').join("");
   $("dNote").hidden=!e.note;$("dNote").textContent=e.note||"";
+  $("exNote").value=S.n[id]||"";$("exNote").dataset.id=id;
   $("dSteps").innerHTML=x.steps.map(t=>"<li>"+esc(t)+"</li>").join("");
   $("dTips").innerHTML=x.tips.map(t=>"<li>"+esc(t)+"</li>").join("");
   $("sheet").hidden=false;$("sheet").scrollTop=0;$("close").focus();
@@ -647,7 +705,7 @@ window.addEventListener("hashchange",route);
 $("close").addEventListener("click",()=>{if(pushed){pushed=false;history.back()}else{location.hash="";$("sheet").hidden=true}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("sheet").hidden)$("close").click()});
 
-loadLocal();render();route();
+loadLocal();$("draft").value=S.draft||"";render();route();initDictation();micUI();
 
 (async()=>{
   try{
@@ -659,7 +717,7 @@ loadLocal();render();route();
     timer=setTimeout(()=>status("Verbindung dauert … Änderungen bleiben auf diesem Gerät, bis sie da ist"),10000);
     ref.onSnapshot(snap=>{
       if(!snap.metadata.fromCache){clearTimeout(timer)}
-      if(dirty||writing||editing)return;
+      if(dirty||writing||editing||document.activeElement?.tagName==="TEXTAREA")return;
       if(snap.exists){S=norm(snap.data());saveLocal();render();if(!snap.metadata.fromCache)status("Synchronisiert")}
       else if(!snap.metadata.fromCache&&(S.logs.length||S.fasts.length||Object.keys(S.w).length)){dirty=true;flush()}
     },err=>{clearTimeout(timer);status("Nur auf diesem Gerät gespeichert");ref=null;mode="local"});
